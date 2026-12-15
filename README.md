@@ -100,10 +100,10 @@ If you already own a battery-powered IR sensor bar (like the user setup that ins
 
 | Qty | Component | Notes | Est. Cost |
 | :---: | :--- | :--- | :---: |
-| 1 | **Raspberry Pi Pico 2 W** | Must be the **W** (Wireless) model (`RP2350` + `CYW43439`). | ~7 EUR |
+| 1 | **Raspberry Pi Pico 2 W** | Must be the **W** (Wireless) model (`RP2350` + `CYW43439`). | ~12 EUR |
 | 1 | **USB OTG Adapter / Cable** | Micro-USB to USB-C (for Android phones/tablets). | ~2 EUR |
 | 1 | *Existing Battery IR Sensor Bar* | Only needed for pointer menus & IR-aiming games. | *Owned* |
-| **Total** | | | **~9 EUR** |
+| **Total** | | | **~14 EUR** |
 
 ### Configuration B: Full Standalone "DolphinBar DIY" (Integrated IR LEDs & Buttons)
 For makers who want to build a complete, USB-powered infrared sensor bar + Bluetooth adapter in a single enclosure:
