@@ -97,7 +97,6 @@
 </header>
 
 <div class="grid">
-  <!-- 1. Mode Selector & Bluetooth Pairing -->
   <div class="card">
     <h2>1. Operating Mode &amp; Bluetooth Pairing</h2>
     <div class="muted" style="margin-bottom:6px">USB Identity &amp; HID Mode (triggers USB re-enumeration):</div>
@@ -118,7 +117,6 @@
     </div>
   </div>
 
-  <!-- 2. Force Connection & Link Key Management -->
   <div class="card">
     <h2>2. Force Connection &amp; Link Key Management</h2>
     <div class="row">
@@ -134,11 +132,9 @@
   </div>
 </div>
 
-<!-- 3. Active Controller Slots (Wiimote + Nunchuk + Balance Board) -->
 <h2 style="margin:16px 0 8px 0">3. Live Controller Slots (Wiimotes, Nunchuks &amp; Balance Board)</h2>
 <div class="grid" id="slotsContainer"></div>
 
-<!-- 4. Security & Wi-Fi Settings -->
 <div class="card" style="margin-top:12px">
   <h2>4. Access Point &amp; Admin Password Configuration</h2>
   <div class="row">
@@ -211,7 +207,6 @@ function buildSlotCards() {
           </div>
         </div>
 
-        <!-- Wiimote View -->
         <div id="wmView${i}">
           <div class="btns-grid" id="sBtns${i}">
             ${BTN_DEFS.map(([n]) => `<div class="pill" data-b="${n}">${n}</div>`).join('')}
@@ -241,7 +236,6 @@ function buildSlotCards() {
           </div>
         </div>
 
-        <!-- Balance Board View -->
         <div id="bbView${i}" style="display:none">
           <div class="row" style="justify-content:space-between">
             <span>Front Btn: <span class="pill" id="bbBtn${i}" style="padding:2px 8px">A</span></span>
@@ -284,7 +278,6 @@ function renderState(d) {
     mBtns[i].className = (i === d.mode) ? 'active' : '';
   }
 
-  // Saved MACs
   const sl = document.getElementById('savedList');
   const validSaved = (d.saved || []).filter(m => m !== '00:00:00:00:00:00');
   if (validSaved.length === 0) {
@@ -300,7 +293,6 @@ function renderState(d) {
       </div>`).join('');
   }
 
-  // Render 4 Slots
   d.slots.forEach((s, i) => {
     const st = document.getElementById('sType' + i);
     st.textContent = !s.conn ? 'Disconnected' : (s.bb ? 'Balance Board' : 'Wiimote');
@@ -323,7 +315,6 @@ function renderState(d) {
         document.getElementById('a' + ax + 'v' + i).textContent = val;
       });
 
-      // IR Canvas (4 dots)
       const irCtx = document.getElementById('irCv' + i).getContext('2d');
       irCtx.clearRect(0, 0, 144, 108);
       irCtx.strokeStyle = '#222';
@@ -340,7 +331,6 @@ function renderState(d) {
         });
       }
 
-      // Nunchuk
       const ncBadge = document.getElementById('ncState' + i);
       ncBadge.textContent = (s.conn && s.nc) ? 'Connected' : 'None';
       ncBadge.className = 'badge ' + ((s.conn && s.nc) ? 'ok' : '');
@@ -363,7 +353,6 @@ function renderState(d) {
         document.getElementById('na' + ax + i).style.width = ((nacc[k] / 255) * 100).toFixed(0) + '%';
       });
     } else {
-      // Balance Board
       document.getElementById('bbBtn' + i).className = 'pill' + ((btnMask & 0x0008) ? ' on' : '');
       document.getElementById('bbTL' + i).textContent = s.tl;
       document.getElementById('bbTR' + i).textContent = s.tr;
