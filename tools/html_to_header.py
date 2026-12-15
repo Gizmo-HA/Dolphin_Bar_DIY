@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# tools/html_to_header.py
 import gzip
 import sys
 from pathlib import Path
