@@ -7,17 +7,17 @@
 #include "btstack.h"
 
 #define MAX_SLOTS      4
-#define TX_QUEUE_DEPTH 6
+#define TX_QUEUE_DEPTH 8
 #define GPIO_BTN_SYNC  14
 #define GPIO_BTN_MODE  15
 #define GPIO_IR_ENABLE 16
 
 typedef enum {
-    DBAR_MODE_1A = 0,
-    DBAR_MODE_1B = 1,
-    DBAR_MODE_2  = 2,
-    DBAR_MODE_3  = 3,
-    DBAR_MODE_4  = 4
+    DBAR_MODE_1A = 0, // Keyboard / Mouse (Standard)
+    DBAR_MODE_1B = 1, // Multimedia
+    DBAR_MODE_2  = 2, // IR Lightgun Mouse / Game Keyboard
+    DBAR_MODE_3  = 3, // 4x Generic USB HID Gamepads
+    DBAR_MODE_4  = 4  // Native Dolphin Android / PC Passthrough (057e:0306)
 } dbar_mode_t;
 
 typedef struct {
@@ -37,13 +37,14 @@ typedef struct {
     uint8_t           nc_jx, nc_jy;
     uint8_t           nc_accel[3];
     bool              nc_c, nc_z;
-    // Balance Board 4 corners (TR, BR, TL, BL)
+    // Balance Board 4 corners: [0]=TR, [1]=BR, [2]=TL, [3]=BL
     uint16_t          bb_raw[4];
     bool              rumble_on;
-    // Output ring buffer for multi-step init & USB passthrough
+    // Output L2CAP Interrupt FIFO queue (0xA2 reports)
     uint8_t           tx_q[TX_QUEUE_DEPTH][32];
     uint8_t           tx_q_len[TX_QUEUE_DEPTH];
-    uint8_t           tx_head, tx_tail;
+    uint8_t           tx_head;
+    uint8_t           tx_tail;
 } wiimote_slot_t;
 
 typedef struct {
@@ -78,4 +79,4 @@ void bt_wiimote_set_test_reporting(bool enable);
 void web_server_init(void);
 void web_server_stop(void);
 
-#endif
+#endif // DOLPHINBAR_H
