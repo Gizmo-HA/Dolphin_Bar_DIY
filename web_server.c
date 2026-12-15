@@ -20,8 +20,8 @@ static bool check_auth(const char *req) {
 static void url_decode(char *dst, const char *src, size_t max_len) {
     size_t j = 0;
     for (size_t i = 0; src[i] && src[i] != '&' && src[i] != ' ' && j + 1 < max_len; i++) {
-        if (src[i] == '%' && src[i+1] && src[i+2]) {
-            char hex[3] = {src[i+1], src[i+2], 0};
+        if (src[i] == '%' && src[i + 1] && src[i + 2]) {
+            char hex[3] = {src[i + 1], src[i + 2], 0};
             dst[j++] = (char)strtol(hex, NULL, 16);
             i += 2;
         } else if (src[i] == '+') {
@@ -42,8 +42,12 @@ static bool parse_mac(const char *str, bd_addr_t out) {
 }
 
 static err_t http_recv_cb(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t err) {
-    (void)arg; (void)err;
-    if (!p) { tcp_close(tpcb); return ERR_OK; }
+    (void)arg;
+    (void)err;
+    if (!p) {
+        tcp_close(tpcb);
+        return ERR_OK;
+    }
 
     char req[512] = {0};
     pbuf_copy_partial(p, req, sizeof(req) - 1, 0);
@@ -55,7 +59,7 @@ static err_t http_recv_cb(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t
             "HTTP/1.1 401 Unauthorized\r\n"
             "WWW-Authenticate: Basic realm=\"DolphinBar DIY\"\r\n"
             "Connection: close\r\n\r\n";
-        tcp_write(tpcb, unauth, strlen(unauth), TCP_WRITE_FLAG_COPY);
+        tcp_write(tpcb, unauth, (u16_t)strlen(unauth), TCP_WRITE_FLAG_COPY);
         tcp_output(tpcb);
         tcp_close(tpcb);
         return ERR_OK;
@@ -64,7 +68,9 @@ static err_t http_recv_cb(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t
     if (strncmp(req, "GET /api/state", 14) == 0) {
         char json[1600];
         int cnt = 0;
-        for (int i = 0; i < MAX_SLOTS; i++) if (g_slots[i].connected) cnt++;
+        for (int i = 0; i < MAX_SLOTS; i++) {
+            if (g_slots[i].connected) cnt++;
+        }
 
         int n = snprintf(json, sizeof(json),
             "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n"
@@ -95,17 +101,17 @@ static err_t http_recv_cb(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t
                 s->bb_raw[0], s->bb_raw[1], s->bb_raw[2], s->bb_raw[3]);
         }
         snprintf(json + n, sizeof(json) - n, "]}");
-        tcp_write(tpcb, json, strlen(json), TCP_WRITE_FLAG_COPY);
+        tcp_write(tpcb, json, (u16_t)strlen(json), TCP_WRITE_FLAG_COPY);
     } else if (strncmp(req, "POST /api/cmd?", 14) == 0) {
         char *q = req + 14;
-        if (strncmp(q, "mode=", 5) == 0)        dbar_set_mode((dbar_mode_t)atoi(q + 5));
-        else if (strncmp(q, "sync=", 5) == 0)   bt_wiimote_start_sync(atoi(q + 5) == 1);
+        if (strncmp(q, "mode=", 5) == 0)             dbar_set_mode((dbar_mode_t)atoi(q + 5));
+        else if (strncmp(q, "sync=", 5) == 0)        bt_wiimote_start_sync(atoi(q + 5) == 1);
         else if (strncmp(q, "test=toggle", 11) == 0) bt_wiimote_set_test_reporting(!g_test_mode);
-        else if (strncmp(q, "disc=", 5) == 0)   bt_wiimote_disconnect_slot(atoi(q + 5));
-        else if (strncmp(q, "rumble=", 7) == 0) bt_wiimote_toggle_rumble(atoi(q + 7));
-        else if (strncmp(q, "led=", 4) == 0)    bt_wiimote_flash_led(atoi(q + 4));
-        else if (strncmp(q, "purge=1", 7) == 0) bt_wiimote_purge_keys();
-        else if (strncmp(q, "wifi=off", 8) == 0) dbar_set_wifi(false);
+        else if (strncmp(q, "disc=", 5) == 0)        bt_wiimote_disconnect_slot(atoi(q + 5));
+        else if (strncmp(q, "rumble=", 7) == 0)      bt_wiimote_toggle_rumble(atoi(q + 7));
+        else if (strncmp(q, "led=", 4) == 0)         bt_wiimote_flash_led(atoi(q + 4));
+        else if (strncmp(q, "purge=1", 7) == 0)      bt_wiimote_purge_keys();
+        else if (strncmp(q, "wifi=off", 8) == 0)     dbar_set_wifi(false);
         else if (strncmp(q, "force=", 6) == 0 || strncmp(q, "erase=", 6) == 0) {
             char mac_str[24];
             bd_addr_t target;
@@ -125,7 +131,7 @@ static err_t http_recv_cb(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t
             dbar_save_config();
         }
         const char *ok = "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\nOK";
-        tcp_write(tpcb, ok, strlen(ok), TCP_WRITE_FLAG_COPY);
+        tcp_write(tpcb, ok, (u16_t)strlen(ok), TCP_WRITE_FLAG_COPY);
     } else {
         char hdr[160];
         int hlen = snprintf(hdr, sizeof(hdr),
@@ -144,7 +150,8 @@ static err_t http_recv_cb(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t
 }
 
 static err_t http_accept_cb(void *arg, struct tcp_pcb *newpcb, err_t err) {
-    (void)arg; (void)err;
+    (void)arg;
+    (void)err;
     tcp_recv(newpcb, http_recv_cb);
     return ERR_OK;
 }
