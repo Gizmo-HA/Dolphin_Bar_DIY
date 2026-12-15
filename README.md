@@ -33,6 +33,7 @@ However, connecting real Wii peripherals to an unrooted Android device hits an i
 
 **DolphinBar DIY** was born from this exact need: building a **low-cost (under 8–10 EUR), open-source, drop-in replacement** for the commercial DolphinBar using a **Raspberry Pi Pico 2 W**, capable of spoofing the exact Mode 4 USB identity expected by Dolphin while adding modern diagnostics via a toggleable, password-protected Wi-Fi Web Dashboard.
 
+This project has been done with heavy help of AI
 ---
 
 ## 2. Engineering Approach: Why the Raspberry Pi Pico 2 W?
