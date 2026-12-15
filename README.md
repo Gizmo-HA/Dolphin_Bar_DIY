@@ -381,8 +381,8 @@ No additional CMake target is needed. Because `${CMAKE_CURRENT_LIST_DIR}` is lis
 
 ### 1. Compile the Firmware
 ```bash
-git clone https://github.com/<your-username>/dolphinbar-diy.git
-cd dolphinbar-diy
+git clone https://github.com/Gizmo-HA/Dolphin_Bar_DIY.git
+cd Dolphin_Bar_DIY
 export PICO_SDK_PATH=/path/to/pico-sdk
 
 cmake -B build -DPICO_BOARD=pico2_w
