@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DolphinBar DIY — Pico 2 W Control & Test Center</title>
+<style>
+  :root {
+    --bg: #0f1216;
+    --card: #181d24;
+    --border: #2a323d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #2f81f7;
+    --ok: #2ea043;
+    --warn: #d29922;
+    --danger: #da3633;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 14px;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+    font-size: 14px;
+  }
+  header {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; justify-content: space-between;
+    padding-bottom: 12px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { margin: 0; font-size: 1.25rem; }
+  h2 { margin: 0 0 10px 0; font-size: 1rem; color: #fff; }
+  .badge {
+    display: inline-block; padding: 4px 9px; border-radius: 999px;
+    font-weight: 600; font-size: 12px; background: #212832; border: 1px solid var(--border);
+  }
+  .badge.ok { background: rgba(46,160,67,.2); border-color: var(--ok); color: #56d364; }
+  .badge.warn { background: rgba(210,153,34,.2); border-color: var(--warn); color: #e3b341; }
+  .grid {
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+  button {
+    background: #262e3a; color: var(--text); border: 1px solid var(--border);
+    padding: 7px 11px; border-radius: 6px; cursor: pointer; font-weight: 500;
+  }
+  button:hover { border-color: var(--accent); }
+  button.active, button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  input[type="text"], input[type="password"] {
+    background: #0d1117; color: var(--text); border: 1px solid var(--border);
+    padding: 6px 9px; border-radius: 6px; font-family: monospace;
+  }
+  .btns-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 8px 0;
+  }
+  .pill {
+    text-align: center; padding: 5px 2px; border-radius: 5px;
+    background: #0d1117; border: 1px solid var(--border);
+    font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .pill.on { background: var(--ok); border-color: #56d364; color: #fff; }
+  .bar-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: 3px 0; }
+  .bar-bg { flex: 1; height: 8px; background: #0d1117; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); width: 50%; transition: width 40ms linear; }
+  canvas {
+    background: #080a0d; border: 1px solid var(--border); border-radius: 6px; display: block;
+  }
+  .saved-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 8px; background: #11151b; border-radius: 6px; margin-bottom: 5px;
+    font-family: monospace; font-size: 12px;
+  }
+  .muted { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>DolphinBar DIY <span class="muted">Pico 2 W</span></h1>
+    <span class="muted">Bluetooth Classic HID &harr; USB Mode 4 Bridge</span>
+  </div>
+  <div class="row" style="margin:0">
+    <span id="connBadge" class="badge">Connected: 0 / 4</span>
+    <span id="testBadge" class="badge">Test Mode: OFF</span>
+    <button id="demoBtn" onclick="toggleDemo()">Demo / Offline Preview</button>
+    <button class="danger" onclick="killWifi()">Turn Wi-Fi OFF (2.4 GHz Game Mode)</button>
+  </div>
+</header>
+
+<div class="grid">
+  <!-- 1. Mode Selector & Bluetooth Pairing -->
+  <div class="card">
+    <h2>1. Operating Mode &amp; Bluetooth Pairing</h2>
+    <div class="muted" style="margin-bottom:6px">USB Identity &amp; HID Mode (triggers USB re-enumeration):</div>
+    <div class="row" id="modeBtns">
+      <button onclick="api('mode=0')">Mode 1A (KB/Mouse)</button>
+      <button onclick="api('mode=1')">Mode 1B (Media)</button>
+      <button onclick="api('mode=2')">Mode 2 (IR Gun)</button>
+      <button onclick="api('mode=3')">Mode 3 (Gamepad)</button>
+      <button onclick="api('mode=4')">Mode 4 (Android / Dolphin)</button>
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--border);margin:10px 0">
+    <div class="muted" style="margin-bottom:6px">Controller Synchronization &amp; Sensor Test:</div>
+    <div class="row">
+      <button class="primary" onclick="api('sync=1')">Sync Permanent (Red SYNC Btn)</button>
+      <button onclick="api('sync=0')">Sync Guest (1+2 Btns)</button>
+      <button id="btnTestToggle" class="ok" onclick="api('test=toggle')">Toggle Sensor Test (0x37 / 0x32)</button>
+    </div>
+  </div>
+
+  <!-- 2. Force Connection & Link Key Management -->
+  <div class="card">
+    <h2>2. Force Connection &amp; Link Key Management</h2>
+    <div class="row">
+      <input type="text" id="macInput" placeholder="AA:BB:CC:DD:EE:FF" maxlength="17" style="flex:1">
+      <button class="primary" onclick="forceMac()">Force Connect</button>
+      <button class="danger" onclick="eraseMac()">Erase Key</button>
+    </div>
+    <div class="muted" style="margin-bottom:6px">Saved Devices in Flash (Wake Wiimote with A or 1+2, then click Force):</div>
+    <div id="savedList"><div class="muted">No saved MAC addresses yet.</div></div>
+    <div class="row" style="margin-top:8px;justify-content:flex-end">
+      <button class="danger" onclick="if(confirm('Erase ALL Bluetooth Link Keys and saved MACs?')) api('purge=1')">Purge All BT Link Keys</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Active Controller Slots (Wiimote + Nunchuk + Balance Board) -->
+<h2 style="margin:16px 0 8px 0">3. Live Controller Slots (Wiimotes, Nunchuks &amp; Balance Board)</h2>
+<div class="grid" id="slotsContainer"></div>
+
+<!-- 4. Security & Wi-Fi Settings -->
+<div class="card" style="margin-top:12px">
+  <h2>4. Access Point &amp; Admin Password Configuration</h2>
+  <div class="row">
+    <label class="muted">SSID:</label>
+    <input type="text" id="cfgSsid" placeholder="Pico-DolphinBar">
+    <label class="muted">WPA2 Pass (&ge;8 chars):</label>
+    <input type="password" id="cfgWpa" placeholder="Unchanged">
+    <label class="muted">Web Admin Pass:</label>
+    <input type="password" id="cfgWeb" placeholder="Unchanged">
+    <button class="primary" onclick="saveCreds()">Save to Flash</button>
+  </div>
+</div>
+
+<script>
+const BTN_DEFS = [
+  ['LEFT', 0x0100], ['RIGHT', 0x0200], ['DOWN', 0x0400], ['UP', 0x0800],
+  ['A', 0x0008],    ['B', 0x0004],     ['1', 0x0002],    ['2', 0x0001],
+  ['+', 0x1000],    ['HOME', 0x0080],  ['-', 0x0010]
+];
+
+let demoMode = false;
+let tareOffsets = [0, 0, 0, 0];
+
+function api(query) {
+  if (demoMode) return Promise.resolve();
+  return fetch('/api/cmd?' + query, { method: 'POST' });
+}
+
+function killWifi() {
+  if (confirm('Disable Wi-Fi Access Point for interference-free Bluetooth gaming?\n(Re-enable with HOME + Plus + Minus on Wiimote or 5s press on GPIO 14)')) {
+    api('wifi=off');
+  }
+}
+
+function forceMac(addr) {
+  const m = (addr || document.getElementById('macInput').value).trim();
+  if (m) api('force=' + encodeURIComponent(m));
+}
+
+function eraseMac(addr) {
+  const m = (addr || document.getElementById('macInput').value).trim();
+  if (m && confirm('Erase Bluetooth Link Key for ' + m + '?')) {
+    api('erase=' + encodeURIComponent(m));
+  }
+}
+
+function saveCreds() {
+  const s = encodeURIComponent(document.getElementById('cfgSsid').value.trim());
+  const w = encodeURIComponent(document.getElementById('cfgWpa').value);
+  const a = encodeURIComponent(document.getElementById('cfgWeb').value);
+  api(`cfg=1&ssid=${s}&wpa=${w}&adm=${a}`).then(() => alert('Saved to Flash! Restart Wi-Fi AP to apply new SSID/WPA2.'));
+}
+
+function buildSlotCards() {
+  const root = document.getElementById('slotsContainer');
+  root.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    root.innerHTML += `
+      <div class="card" id="slotCard${i}">
+        <div class="row" style="justify-content:space-between">
+          <b>Slot ${i+1} <span id="sType${i}" class="badge">Disconnected</span></b>
+          <span class="muted" id="sMac${i}">--:--:--:--:--:--</span>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <span class="muted">Battery: <b id="sBat${i}">0%</b></span>
+          <div class="row" style="margin:0">
+            <button onclick="api('rumble=${i}')">Rumble</button>
+            <button onclick="api('led=${i}')">LED</button>
+            <button class="danger" onclick="api('disc=${i}')">Disconnect</button>
+          </div>
+        </div>
+
+        <!-- Wiimote View -->
+        <div id="wmView${i}">
+          <div class="btns-grid" id="sBtns${i}">
+            ${BTN_DEFS.map(([n]) => `<div class="pill" data-b="${n}">${n}</div>`).join('')}
+          </div>
+          <div class="bar-wrap"><span style="width:42px">Acc X</span><div class="bar-bg"><div class="bar-fill" id="ax${i}"></div></div><span id="axv${i}" style="width:28px">128</span></div>
+          <div class="bar-wrap"><span style="width:42px">Acc Y</span><div class="bar-bg"><div class="bar-fill" id="ay${i}"></div></div><span id="ayv${i}" style="width:28px">128</span></div>
+          <div class="bar-wrap"><span style="width:42px">Acc Z</span><div class="bar-bg"><div class="bar-fill" id="az${i}"></div></div><span id="azv${i}" style="width:28px">128</span></div>
+
+          <div class="row" style="margin-top:8px;align-items:flex-start;justify-content:space-between">
+            <div>
+              <div class="muted" style="margin-bottom:3px">IR Camera (4 Dots)</div>
+              <canvas id="irCv${i}" width="144" height="108"></canvas>
+            </div>
+            <div style="flex:1;min-width:140px">
+              <div class="muted" style="margin-bottom:3px">Nunchuk <span id="ncState${i}" class="badge">None</span></div>
+              <div class="row" style="align-items:flex-start">
+                <canvas id="ncCv${i}" width="84" height="84"></canvas>
+                <div style="flex:1">
+                  <div class="pill" id="ncC${i}" style="margin-bottom:4px">C</div>
+                  <div class="pill" id="ncZ${i}">Z</div>
+                </div>
+              </div>
+              <div class="bar-wrap"><span>NX</span><div class="bar-bg"><div class="bar-fill" id="nax${i}"></div></div></div>
+              <div class="bar-wrap"><span>NY</span><div class="bar-bg"><div class="bar-fill" id="nay${i}"></div></div></div>
+              <div class="bar-wrap"><span>NZ</span><div class="bar-bg"><div class="bar-fill" id="naz${i}"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Balance Board View -->
+        <div id="bbView${i}" style="display:none">
+          <div class="row" style="justify-content:space-between">
+            <span>Front Btn: <span class="pill" id="bbBtn${i}" style="padding:2px 8px">A</span></span>
+            <span>Total Raw Load: <b id="bbTot${i}">0</b></span>
+            <button onclick="tareSlot(${i})">Tare (Zero)</button>
+          </div>
+          <div class="row" style="justify-content:space-around;margin-top:6px">
+            <canvas id="bbCv${i}" width="160" height="120"></canvas>
+            <div style="font-family:monospace;font-size:12px;line-height:1.7">
+              TL: <b id="bbTL${i}">0</b><br>
+              TR: <b id="bbTR${i}">0</b><br>
+              BL: <b id="bbBL${i}">0</b><br>
+              BR: <b id="bbBR${i}">0</b>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+let lastSlots = [];
+function tareSlot(i) {
+  if (!lastSlots[i]) return;
+  const s = lastSlots[i];
+  tareOffsets[i] = (s.tl + s.tr + s.bl + s.br);
+}
+
+function renderState(d) {
+  lastSlots = d.slots || [];
+  const cb = document.getElementById('connBadge');
+  cb.textContent = `Connected: ${d.count} / 4`;
+  cb.className = 'badge ' + (d.count > 0 ? 'ok' : '');
+
+  const tb = document.getElementById('testBadge');
+  tb.textContent = 'Test Mode: ' + (d.test ? 'ON' : 'OFF');
+  tb.className = 'badge ' + (d.test ? 'warn' : '');
+
+  const mBtns = document.getElementById('modeBtns').children;
+  for (let i = 0; i < mBtns.length; i++) {
+    mBtns[i].className = (i === d.mode) ? 'active' : '';
+  }
+
+  // Saved MACs
+  const sl = document.getElementById('savedList');
+  const validSaved = (d.saved || []).filter(m => m !== '00:00:00:00:00:00');
+  if (validSaved.length === 0) {
+    sl.innerHTML = '<div class="muted">No saved MAC addresses in Flash.</div>';
+  } else {
+    sl.innerHTML = validSaved.map(m => `
+      <div class="saved-item">
+        <span>${m}</span>
+        <div>
+          <button onclick="forceMac('${m}')">Force Connect</button>
+          <button class="danger" onclick="eraseMac('${m}')">Erase Key</button>
+        </div>
+      </div>`).join('');
+  }
+
+  // Render 4 Slots
+  d.slots.forEach((s, i) => {
+    const st = document.getElementById('sType' + i);
+    st.textContent = !s.conn ? 'Disconnected' : (s.bb ? 'Balance Board' : 'Wiimote');
+    st.className = 'badge ' + (s.conn ? 'ok' : '');
+    document.getElementById('sMac' + i).textContent = s.conn ? s.mac : '--:--:--:--:--:--';
+    document.getElementById('sBat' + i).textContent = Math.min(100, Math.round((s.bat / 200) * 100)) + '%';
+
+    document.getElementById('wmView' + i).style.display = s.bb ? 'none' : 'block';
+    document.getElementById('bbView' + i).style.display = s.bb ? 'block' : 'none';
+
+    const btnMask = parseInt(s.btn, 16) || 0;
+    if (!s.bb) {
+      const pills = document.getElementById('sBtns' + i).children;
+      BTN_DEFS.forEach(([_, mask], idx) => {
+        pills[idx].className = 'pill' + ((s.conn && (btnMask & mask)) ? ' on' : '');
+      });
+      ['x','y','z'].forEach((ax, k) => {
+        const val = s.acc ? s.acc[k] : 128;
+        document.getElementById('a' + ax + i).style.width = ((val / 255) * 100).toFixed(0) + '%';
+        document.getElementById('a' + ax + 'v' + i).textContent = val;
+      });
+
+      // IR Canvas (4 dots)
+      const irCtx = document.getElementById('irCv' + i).getContext('2d');
+      irCtx.clearRect(0, 0, 144, 108);
+      irCtx.strokeStyle = '#222';
+      irCtx.beginPath(); irCtx.moveTo(72,0); irCtx.lineTo(72,108); irCtx.moveTo(0,54); irCtx.lineTo(144,54); irCtx.stroke();
+      if (s.conn && s.ir) {
+        const colors = ['#3fb950', '#58a6ff', '#d29922', '#f85149'];
+        s.ir.forEach((pt, pIdx) => {
+          if (pt[0] < 1023 && pt[1] < 1023) {
+            irCtx.fillStyle = colors[pIdx];
+            irCtx.beginPath();
+            irCtx.arc((1 - pt[0]/1023)*144, (pt[1]/767)*108, 5, 0, 6.28);
+            irCtx.fill();
+          }
+        });
+      }
+
+      // Nunchuk
+      const ncBadge = document.getElementById('ncState' + i);
+      ncBadge.textContent = (s.conn && s.nc) ? 'Connected' : 'None';
+      ncBadge.className = 'badge ' + ((s.conn && s.nc) ? 'ok' : '');
+      document.getElementById('ncC' + i).className = 'pill' + ((s.conn && s.nc && s.ncc) ? ' on' : '');
+      document.getElementById('ncZ' + i).className = 'pill' + ((s.conn && s.nc && s.ncz) ? ' on' : '');
+
+      const ncCtx = document.getElementById('ncCv' + i).getContext('2d');
+      ncCtx.clearRect(0, 0, 84, 84);
+      ncCtx.strokeStyle = '#2a323d';
+      ncCtx.beginPath(); ncCtx.arc(42, 42, 36, 0, 6.28); ncCtx.stroke();
+      const jx = (s.conn && s.nc) ? s.ncx : 128;
+      const jy = (s.conn && s.nc) ? s.ncy : 128;
+      ncCtx.fillStyle = '#58a6ff';
+      ncCtx.beginPath();
+      ncCtx.arc(42 + ((jx - 128)/128)*34, 42 - ((jy - 128)/128)*34, 6, 0, 6.28);
+      ncCtx.fill();
+
+      const nacc = (s.conn && s.nc && s.nca) ? s.nca : [128,128,128];
+      ['x','y','z'].forEach((ax, k) => {
+        document.getElementById('na' + ax + i).style.width = ((nacc[k] / 255) * 100).toFixed(0) + '%';
+      });
+    } else {
+      // Balance Board
+      document.getElementById('bbBtn' + i).className = 'pill' + ((btnMask & 0x0008) ? ' on' : '');
+      document.getElementById('bbTL' + i).textContent = s.tl;
+      document.getElementById('bbTR' + i).textContent = s.tr;
+      document.getElementById('bbBL' + i).textContent = s.bl;
+      document.getElementById('bbBR' + i).textContent = s.br;
+      const rawSum = s.tl + s.tr + s.bl + s.br;
+      document.getElementById('bbTot' + i).textContent = Math.max(0, rawSum - tareOffsets[i]);
+
+      const bbCtx = document.getElementById('bbCv' + i).getContext('2d');
+      bbCtx.clearRect(0, 0, 160, 120);
+      bbCtx.strokeStyle = '#2a323d';
+      bbCtx.strokeRect(10, 10, 140, 100);
+      bbCtx.beginPath(); bbCtx.moveTo(80,10); bbCtx.lineTo(80,110); bbCtx.moveTo(10,60); bbCtx.lineTo(150,60); bbCtx.stroke();
+      const tot = rawSum + 1;
+      const cx = ((s.tr + s.br) - (s.tl + s.bl)) / tot;
+      const cy = ((s.bl + s.br) - (s.tl + s.tr)) / tot;
+      bbCtx.fillStyle = '#e3b341';
+      bbCtx.beginPath();
+      bbCtx.arc(80 + cx * 62, 60 + cy * 44, 7, 0, 6.28);
+      bbCtx.fill();
+    }
+  });
+}
+
+function toggleDemo() {
+  demoMode = !demoMode;
+  document.getElementById('demoBtn').className = demoMode ? 'active' : '';
+}
+
+buildSlotCards();
+
+setInterval(() => {
+  if (demoMode) {
+    const t = Date.now() / 600;
+    renderState({
+      count: 2, mode: 4, test: 1,
+      saved: ['00:1F:32:AA:11:22', '00:23:CC:44:55:66'],
+      slots: [
+        {
+          conn: 1, bb: 0, mac: '00:1F:32:AA:11:22', bat: 175,
+          btn: (Math.sin(t) > 0.5) ? '0x0008' : '0x0004',
+          acc: [Math.round(128+40*Math.sin(t)), Math.round(128+40*Math.cos(t)), 155],
+          ir: [[Math.round(420+120*Math.sin(t)), Math.round(380+60*Math.cos(t))], [Math.round(600+120*Math.sin(t)), Math.round(380+60*Math.cos(t))], [1023,1023], [1023,1023]],
+          nc: 1, ncx: Math.round(128+90*Math.cos(t)), ncy: Math.round(128+90*Math.sin(t)),
+          ncc: Math.cos(t) > 0.6 ? 1 : 0, ncz: Math.sin(t) < -0.6 ? 1 : 0,
+          nca: [130, 120, 160], tl:0, tr:0, bl:0, br:0
+        },
+        {
+          conn: 1, bb: 1, mac: '00:23:CC:44:55:66', bat: 190, btn: '0x0000',
+          tl: Math.round(1800+500*Math.sin(t)), tr: Math.round(1800-500*Math.sin(t)),
+          bl: Math.round(1900+400*Math.cos(t)), br: Math.round(1900-400*Math.cos(t))
+        },
+        { conn: 0, bb: 0 },
+        { conn: 0, bb: 0 }
+      ]
+    });
+    return;
+  }
+  fetch('/api/state').then(r => r.json()).then(renderState).catch(() => {});
+}, 50);
+</script>
+</body>
+</html>
