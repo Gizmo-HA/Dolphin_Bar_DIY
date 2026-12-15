@@ -42,7 +42,7 @@ Creating a faithful DolphinBar replacement requires bridging two worlds simultan
 - Standard `ESP32-S3` / `ESP32-C3` / `ESP32-C6` boards have native USB or Wi-Fi, **but only support Bluetooth Low Energy (BLE)**—they cannot talk to Wiimotes, which strictly use **Bluetooth Classic (BR/EDR)**.
 - Classic `ESP32` (WROOM) chips support Bluetooth Classic, **but lack native USB OTG hardware**, relying on a UART-to-USB bridge chip that cannot emulate a composite USB HID device.
 
-The **Raspberry Pi Pico 2 W** hits the sweet spot:
+    The **Raspberry Pi Pico 2 W** hits the sweet spot:
 
 | Technical Requirement | Raspberry Pi Pico 2 W Capability | Benefit for DolphinBar DIY |
 | :--- | :--- | :--- |
