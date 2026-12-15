@@ -210,18 +210,22 @@ All dependencies—including the lightweight UDP DHCP server and `lwIP` configur
 
 ```text
 dolphinbar-diy/
-├── CMakeLists.txt          # Build configuration for pico2_w (TinyUSB + BTstack + lwIP)
-├── btstack_config.h        # Classic BR/EDR config: 4 HCI links, 10 L2CAP channels, Link Key NVM
-├── tusb_config.h           # TinyUSB device config: 4 composite HID interfaces, 32-byte buffers
-├── lwipopts.h              # lwIP TCP/IP stack config for threadsafe_background Wi-Fi AP mode
-├── dolphinbar.h            # Shared data structures (4 controller slots, Flash config, prototypes)
-├── usb_descriptors.c       # Mode 4 (057e:0306) & Modes 1-3 descriptors + dynamic re-enumeration
-├── bt_wiimote.c            # L2CAP host, reverse-MAC PIN pairing, combos, Balance Board parser
-├── web_server.c            # Password-protected HTTP server, REST API & HTML5/Canvas Test UI
-├── main.c                  # Main event loop, optional GPIO buttons, XIP Flash persistence
-└── dhcpserver/
-    ├── dhcpserver.c        # Standalone UDP DHCP server assigning 192.168.4.16 .. 192.168.4.23
-    └── dhcpserver.h        # DHCP lease structures and init/deinit prototypes
+├── CMakeLists.txt
+├── btstack_config.h
+├── tusb_config.h
+├── lwipopts.h
+├── dolphinbar.h            # Updated: Nunchuk state, saved MACs, per-MAC key erase & rumble/LED test
+├── usb_descriptors.c
+├── bt_wiimote.c            # Updated: 4-deep TX FIFO, unencrypted Nunchuk init & parser
+├── web_server.c            # Updated: Serves gzipped web/index.html + full JSON API
+├── main.c
+├── dhcpserver/
+│   ├── dhcpserver.c
+│   └── dhcpserver.h
+├── tools/
+│   └── html_to_header.py   # Compresses web/index.html -> build/generated/web_ui.h
+└── web/
+    └── index.html          # Full interactive test & configuration UI (works offline in Demo Mode!)
 ```
 
 
