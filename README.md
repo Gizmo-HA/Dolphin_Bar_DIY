@@ -210,13 +210,13 @@ All dependencies—including the lightweight UDP DHCP server and `lwIP` configur
 
 ```text
 dolphinbar-diy/
-├── CMakeLists.txt
+├── CMakeLists.txt          # Complete build script (auto-packs web/index.html -> web_ui.h)
 ├── btstack_config.h
 ├── tusb_config.h
 ├── lwipopts.h
-├── dolphinbar.h            # Updated: Nunchuk state, saved MACs, per-MAC key erase & rumble/LED test
+├── dolphinbar.h            # Updated: Nunchuk state, saved MACs, per-MAC key erase & rumble/LED test shared header
 ├── usb_descriptors.c
-├── bt_wiimote.c            # Updated: 4-deep TX FIFO, unencrypted Nunchuk init & parser
+├── bt_wiimote.c            # Updated: 4-deep TX FIFO, unencrypted Nunchuk init & parser Bluetooth Classic L2CAP + Nunchuk + Balance Board bridge
 ├── web_server.c            # Updated: Serves gzipped web/index.html + full JSON API
 ├── main.c
 ├── dhcpserver/
