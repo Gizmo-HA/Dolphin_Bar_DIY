@@ -31,9 +31,10 @@ However, connecting real Wii peripherals to an unrooted Android device hits an i
 2. **Standard USB Bluetooth dongles (*Bluetooth HCI Passthrough*)** are not supported on Android without root-level kernel access.
 3. **Commercial Mayflash DolphinBar (`W010`) units** solve this by acting as a standalone Bluetooth-to-USB HID bridge (**Mode 4**), which Dolphin on Android natively supports via USB OTG. Unfortunately, the commercial DolphinBar currently costs around **36 EUR**, which is steep if you **already own a battery-powered infrared (IR) LED sensor bar** (or an original Wii bar) and simply need the wireless USB bridge.
 
-**DolphinBar DIY** was born from this exact need: building a **low-cost (under 8–10 EUR), open-source, drop-in replacement** for the commercial DolphinBar using a **Raspberry Pi Pico 2 W**, capable of spoofing the exact Mode 4 USB identity expected by Dolphin while adding modern diagnostics via a toggleable, password-protected Wi-Fi Web Dashboard.
+**DolphinBar DIY** was born from this exact need: building a **low-cost (under 8–10 EUR), open-source, drop-in replacement** for the commercial DolphinBar using a **Raspberry Pi Pico 2 W**, capable of spoofing the exact Mode 4 USB identity expected by Dolphin while adding modern diagnostics via a toggleable, password-protected Wi-Fi Web Dashboard. 
 
-This project has been done with heavy help of AI
+This project has been done with heavy help of AI. 
+
 ---
 
 ## 2. Engineering Approach: Why the Raspberry Pi Pico 2 W?
