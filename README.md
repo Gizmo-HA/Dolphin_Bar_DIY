@@ -20,6 +20,7 @@
 
 ---
 
+
 ## 1. Project Motivation & Origin
 
 Playing classic Nintendo Wii titles on a modern Android smartphone or tablet using the **Dolphin Emulator** is an amazing portable experience—especially for multi-accessory games like ***Family Ski*** (*We Ski*), which simultaneously require:
@@ -136,35 +137,8 @@ $$R = \frac{V_{\text{BUS}} - V_{\text{LED\_pair}}}{I_{\text{branch}}} = \frac{5.
 
 Total IR current drawn from USB `VBUS` is only $2 \times 53\text{ mA} \approx 106\text{ mA}$, well within smartphone USB OTG power budgets, and `GPIO 16` can turn the LEDs completely off in USB Suspend or when Mode 4 is idle!
 
-### Complete Wiring Schematic (ASCII)
+<img width="1536" height="1024" alt="Schéma Raspberry Pi Pico 2 W corrigé" src="https://github.com/user-attachments/assets/c95ab7b0-13ae-4f73-bf0d-ae66e46ff576" />
 
-```text
-                       RASPBERRY PI PICO 2 W
-                    +-------------------------+
-  USB OTG (Android) | [Micro-USB]             |
-  ==================|                         |
-                    |  Pin 40 (VBUS +5V) o----+------------------------+
-                    |                         |                        |
-   +---[BTN SYNC]---+--o GP14 (Pin 19)        |        LEFT CLUSTER    |    RIGHT CLUSTER
-   |  (Optional)    |                         |       (2x 940nm IR)    |    (2x 940nm IR)
-   |                |                         |            |           |         |
-   +---[BTN MODE]---+--o GP15 (Pin 20)        |         [47 Ohm]       |      [47 Ohm]
-   |  (Optional)    |                         |            |           |         |
-   |                |                         |          (IR1)         |       (IR3)
-  ===               |                         |            v           |         v
-  GND (Pin 18/38)   |                         |          (IR2)         |       (IR4)
-                    |                         |            v           |         v
-                    |                         |            +-----+-----+---------+
-                    |                         |                  |
-                    |                         |                  | (Drain)
-                    |    GP16 (Pin 21) o------+--[100 Ohm]--+--||  N-MOSFET (AO3400 / 2N7000)
-                    |                         |             |  ||--+ (Source)
-                    +-------------------------+             |      |
-                                                          [10k]    |
-                                                            |      |
-                                                           ===    ===
-                                                           GND    GND
-```
 
 ### Pinout Summary Table
 
@@ -183,26 +157,9 @@ Total IR current drawn from USB `VBUS` is only $2 \times 53\text{ mA} \approx 10
 
 ### Data Flow Overview
 
-```text
-+-------------------+    Bluetooth Classic     +---------------------------------------+
-| Wiimote (-TR) #1  | <== L2CAP 0x11 / 0x13 ==>|                                       |
-| + Nunchuk         |     (100 Hz Raw HID)     |        RASPBERRY PI PICO 2 W          |
-+-------------------+                          |                                       |
-         ...                                   |  +---------------------------------+  |   USB OTG (057e:0306)
-+-------------------+    Bluetooth Classic     |  | bt_wiimote.c (BTstack Host)     |  |   4x Composite HID
-| Wii Balance Board | <== L2CAP 0x11 / 0x13 ==>|  | - Reversed MAC PIN Pairing      |--+======================> Dolphin
-| (Slot 4)          |                          |  | - Combo Sniffer (HOME + D-Pad)  |  |  usb_descriptors.c     (Android / PC)
-+-------------------+                          |  | - Sensor Decoder & Forced MAC   |  |  (TinyUSB Mode 1..4)
-                                               |  +----------------+----------------+  |
-                                               |                   |                   |
-                                               |                   v (25 Hz Decimated) |
-                                               |  +---------------------------------+  |   WPA2 Wi-Fi AP
-                                               |  | web_server.c (lwIP + DHCP)      |<~+~~~~~~~~~~~~~~~~~~~~~~> Browser
-                                               |  | - HTTP Basic Auth               |  |  (Toggleable Radio)    192.168.4.1
-                                               |  | - HTML5 Canvas IR & CoG Tester  |  |
-                                               |  +---------------------------------+  |
-                                               +---------------------------------------+
-```
+<img width="2000" height="1120" alt="pico2w_architecture" src="https://github.com/user-attachments/assets/1ea59f35-0e10-43b3-afc4-654594acf307" />
+
+
 
 ### Repository Structure & Module Roles
 
